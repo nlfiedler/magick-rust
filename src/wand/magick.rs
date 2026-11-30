@@ -1555,6 +1555,13 @@ impl MagickWand {
         })
     }
 
+    /// Detect edges within an image
+    pub fn edge_image(&self, radius: f64) -> Result<()> {
+        self.result_from_boolean(unsafe {
+            bindings::MagickEdgeImage(self.wand, radius)
+        })
+    }
+
     mutations!(
         /// Sets the image to the specified alpha level.
         MagickSetImageAlpha => set_image_alpha(alpha: f64)
