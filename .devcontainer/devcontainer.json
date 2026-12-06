@@ -1,0 +1,22 @@
+{
+  "name": "magick-rust",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  // Keep Linux build artifacts in a volume so they don't clash with the
+  // host's (e.g. macOS) target directory in the bind-mounted workspace.
+  "mounts": [
+    "source=magick-rust-target,target=${containerWorkspaceFolder}/target,type=volume"
+  ],
+  "remoteUser": "vscode",
+  "postCreateCommand": "sudo chown vscode:vscode ${containerWorkspaceFolder}/target && magick -version",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "rust-lang.rust-analyzer",
+        "vadimcn.vscode-lldb",
+        "tamasfe.even-better-toml"
+      ]
+    }
+  }
+}

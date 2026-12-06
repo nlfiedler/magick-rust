@@ -6,13 +6,16 @@ RUN apt-get update \
 
 ENV MAGICK_VERSION 7.1
 
-RUN curl https://imagemagick.org/archive/ImageMagick.tar.gz | tar xz \
- && cd ImageMagick-${MAGICK_VERSION}* \
- && ./configure --with-magick-plus-plus=no --with-perl=no \
- && make \
+ARG MAGICK_VERSION=7.1.2-36
+RUN curl -fsSL "https://github.com/ImageMagick/ImageMagick/archive/refs/tags/${MAGICK_VERSION}.tar.gz" \
+    | tar xz -C /tmp \
+ && cd /tmp/ImageMagick-${MAGICK_VERSION} \
+ && ./configure --with-magick-plus-plus=no --with-perl=no --disable-docs \
+ && make -j"$(nproc)" \
  && make install \
- && cd .. \
- && rm -r ImageMagick-${MAGICK_VERSION}*
+ && ldconfig /usr/local/lib \
+ && cd / \
+ && rm -rf /tmp/ImageMagick-${MAGICK_VERSION}
 
 WORKDIR /magick
 COPY build.rs .
