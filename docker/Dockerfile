@@ -4,8 +4,6 @@ RUN apt-get update \
  && apt-get -y install curl build-essential clang pkg-config libjpeg-turbo-progs libpng-dev \
  && rm -rfv /var/lib/apt/lists/*
 
-ENV MAGICK_VERSION 7.1
-
 ARG MAGICK_VERSION=7.1.2-36
 RUN curl -fsSL "https://github.com/ImageMagick/ImageMagick/archive/refs/tags/${MAGICK_VERSION}.tar.gz" \
     | tar xz -C /tmp \
