@@ -1016,7 +1016,7 @@ impl MagickWand {
         };
         unsafe {
             bindings::MagickResetIterator(self.wand);
-            while bindings::MagickNextImage(self.wand) !=  {
+            while bindings::MagickNextImage(self.wand) != MagickFalse {
                 bindings::MagickResizeImage(self.wand, new_width, new_height, FilterType::Lanczos);
             }
         }
@@ -1171,7 +1171,7 @@ impl MagickWand {
                 border_color.as_ptr(),
                 x,
                 y,
-                if invert { MagickTrue } else {  },
+                if invert { MagickTrue } else { MagickFalse },
             )
         })
     }
