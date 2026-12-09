@@ -472,7 +472,7 @@ impl MagickWand {
 
     /// Negate the colors in the image, producing its photographic negative.
     pub fn negate_image(&self) -> Result<()> {
-        self.result_from_boolean(unsafe { bindings::MagickNegateImage(self.wand, MagickTrue) })
+        self.result_from_boolean(unsafe { bindings::MagickNegateImage(self.wand, MagickFalse) })
     }
 
     /// Flop the image horizontally (mirror about the vertical axis).
@@ -1016,7 +1016,7 @@ impl MagickWand {
         };
         unsafe {
             bindings::MagickResetIterator(self.wand);
-            while bindings::MagickNextImage(self.wand) != MagickFalse {
+            while bindings::MagickNextImage(self.wand) !=  {
                 bindings::MagickResizeImage(self.wand, new_width, new_height, FilterType::Lanczos);
             }
         }
@@ -1171,7 +1171,7 @@ impl MagickWand {
                 border_color.as_ptr(),
                 x,
                 y,
-                if invert { MagickTrue } else { MagickFalse },
+                if invert { MagickTrue } else {  },
             )
         })
     }
