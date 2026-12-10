@@ -471,8 +471,18 @@ impl MagickWand {
     }
 
     /// Negate the colors in the image, producing its photographic negative.
-    pub fn negate_image(&self) -> Result<()> {
-        self.result_from_boolean(unsafe { bindings::MagickNegateImage(self.wand, MagickTrue) })
+    /// `gray` - if true will only negate gray pixels
+    pub fn negate_image(&self, gray: bool) -> Result<()> {
+        self.result_from_boolean(unsafe { 
+            bindings::MagickNegateImage(
+                self.wand,
+                if gray {
+                    MagickTrue
+                } else {
+                    MagickFalse
+                }
+            ) 
+        })
     }
 
     /// Flop the image horizontally (mirror about the vertical axis).
