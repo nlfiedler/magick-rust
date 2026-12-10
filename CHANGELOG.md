@@ -5,6 +5,11 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 This file follows the convention described at
 [Keep a Changelog](http://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+### Added
+- RogueSensei: binding for `MagickEdgeImage()`
+- RogueSensei: support for gray parameter in `negate_image()`
+
 ## [2.1.1] - 2026-06-21
 ### Added
 - Filled in missing API documentation for basically everything.
