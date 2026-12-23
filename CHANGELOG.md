@@ -8,7 +8,13 @@ This file follows the convention described at
 ## [Unreleased]
 ### Added
 - RogueSensei: binding for `MagickEdgeImage()`
-- RogueSensei: support for gray parameter in `negate_image()`
+### Changed
+- RogueSensei: **BREAKING:** `negate_image()` now takes a `gray: bool` parameter;
+  pass `false` to negate all pixels, or `true` to negate only the gray pixels
+  (the behavior of prior releases).
+### Fixed
+- RogueSensei: `negate_image()` always negated only the gray pixels, rather than
+  producing a photographic negative as documented.
 
 ## [2.1.1] - 2026-06-21
 ### Added

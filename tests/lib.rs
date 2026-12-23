@@ -555,7 +555,7 @@ fn test_negate_image() {
     });
     let wand = MagickWand::new();
     RUST_PNG.read_image(&wand);
-    wand.negate_image().unwrap();
+    wand.negate_image(false).unwrap();
     let pixel_color = wand.get_image_pixel_color(0, 0).unwrap();
     assert_eq!(
         "srgb(255,255,255)",
