@@ -661,6 +661,50 @@ fn test_import_export_pixels_roundtrip() {
 }
 
 #[test]
+fn test_import_pixels_checks_slice_length() {
+    START.call_once(|| {
+        magick_wand_genesis();
+    });
+    let mut wand = MagickWand::new();
+    wand.new_image(4, 4, &PixelWand::new()).unwrap();
+
+    // a 4x4 RGB region needs 48 values
+    for (len, ok) in [(0, false), (1, false), (47, false), (48, true), (49, true)] {
+        let bytes = vec![0u8; len];
+        let doubles = vec![0f64; len];
+        let result = wand.import_image_pixels(0, 0, 4, 4, &bytes, "RGB");
+        assert_eq!(result.is_ok(), ok, "u8 slice of length {len}");
+        let result = wand.import_image_pixels_double(0, 0, 4, 4, &doubles, "RGB");
+        assert_eq!(result.is_ok(), ok, "f64 slice of length {len}");
+    }
+}
+
+#[test]
+fn test_pixel_region_size_overflow() {
+    START.call_once(|| {
+        magick_wand_genesis();
+    });
+    let mut wand = MagickWand::new();
+    wand.new_image(4, 4, &PixelWand::new()).unwrap();
+
+    // rows * "RGBA".len() is exactly 2^usize::BITS, which would wrap to zero
+    let rows = 1usize << (usize::BITS - 2);
+    assert!(wand.export_image_pixels(0, 0, 1, rows, "RGBA").is_none());
+    assert!(
+        wand.export_image_pixels_double(0, 0, 1, rows, "RGBA")
+            .is_none()
+    );
+    assert!(
+        wand.import_image_pixels(0, 0, 1, rows, &[0; 4], "RGBA")
+            .is_err()
+    );
+    assert!(
+        wand.import_image_pixels_double(0, 0, 1, rows, &[0.0; 4], "RGBA")
+            .is_err()
+    );
+}
+
+#[test]
 fn test_image_list_frame_access() {
     START.call_once(|| {
         magick_wand_genesis();

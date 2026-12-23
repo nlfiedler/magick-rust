@@ -5,6 +5,13 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 This file follows the convention described at
 [Keep a Changelog](http://keepachangelog.com/en/1.0.0/).
 
+## [2.1.2] - 2026-12-23
+### Fixed
+- lwz23: `import_image_pixels()` and `import_image_pixels_double()` read out of
+  bounds when the pixel slice was too short; they now return an error (#149).
+- lwz23: `export_image_pixels()` and `export_image_pixels_double()` could write
+  out of bounds when the region size overflowed; they now return `None`.
+
 ## [2.1.1] - 2026-06-21
 ### Added
 - Filled in missing API documentation for basically everything.
