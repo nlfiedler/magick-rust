@@ -850,6 +850,8 @@ impl MagickWand {
 
     /// Extracts pixel data from the image as a vector of 0..255 values defined by `map`.
     /// See <https://imagemagick.org/api/magick-image.php#MagickExportImagePixels> for more information.
+    ///
+    /// Returns `None` if the export fails or the size of the region overflows.
     pub fn export_image_pixels(
         &self,
         x: isize,
@@ -859,7 +861,7 @@ impl MagickWand {
         map: &str,
     ) -> Option<Vec<u8>> {
         let c_map = CString::new(map).ok()?;
-        let capacity = width * height * map.len();
+        let capacity = pixel_buffer_len(width, height, map)?;
         let mut pixels = vec![0; capacity];
 
         unsafe {
@@ -884,6 +886,8 @@ impl MagickWand {
     /// Extracts pixel data from the image as a vector of `f64` values defined by
     /// `map`. Like [`export_image_pixels`](Self::export_image_pixels) but with
     /// floating-point (`DoublePixel`) storage.
+    ///
+    /// Returns `None` if the export fails or the size of the region overflows.
     pub fn export_image_pixels_double(
         &self,
         x: isize,
@@ -893,7 +897,7 @@ impl MagickWand {
         map: &str,
     ) -> Option<Vec<f64>> {
         let c_map = CString::new(map).expect("map contains null byte");
-        let capacity = width * height * map.len();
+        let capacity = pixel_buffer_len(width, height, map)?;
         let mut pixels = Vec::with_capacity(capacity);
         pixels.resize(capacity, 0.0);
 
@@ -1230,6 +1234,9 @@ impl MagickWand {
 
     /// Accepts pixel data and stores it in the image at the location you specify.
     /// See <https://imagemagick.org/api/magick-image.php#MagickImportImagePixels> for more information.
+    ///
+    /// Returns an error if `pixels` holds fewer than `columns * rows * map.len()`
+    /// values; any extra values are ignored.
     pub fn import_image_pixels(
         &mut self,
         x: isize,
@@ -1240,6 +1247,7 @@ impl MagickWand {
         map: &str,
     ) -> Result<()> {
         let pixel_map = CString::new(map).map_err(|_| "map string contains null byte")?;
+        check_pixel_buffer(pixels.len(), columns, rows, map)?;
         self.result_from_boolean(unsafe {
             bindings::MagickImportImagePixels(
                 self.wand,
@@ -1257,6 +1265,9 @@ impl MagickWand {
     /// Accepts `f64` pixel data and stores it in the image at the given
     /// location. Like [`import_image_pixels`](Self::import_image_pixels) but with
     /// floating-point (`DoublePixel`) storage.
+    ///
+    /// Returns an error if `pixels` holds fewer than `columns * rows * map.len()`
+    /// values; any extra values are ignored.
     pub fn import_image_pixels_double(
         &mut self,
         x: isize,
@@ -1267,6 +1278,7 @@ impl MagickWand {
         map: &str,
     ) -> Result<()> {
         let pixel_map = CString::new(map).expect("map string contains null byte");
+        check_pixel_buffer(pixels.len(), columns, rows, map)?;
         Self::result_from_boolean_with_error_message(
             unsafe {
                 bindings::MagickImportImagePixels(
@@ -1727,5 +1739,22 @@ impl fmt::Debug for MagickWand {
         self.fmt_string_settings(f, "    ")?;
         self.fmt_checked_settings(f, "    ")?;
         writeln!(f, "}}")
+    }
+}
+
+/// Number of values needed to hold a `width` by `height` region with one value
+/// per channel in `map`, or `None` if that overflows.
+fn pixel_buffer_len(width: usize, height: usize, map: &str) -> Option<usize> {
+    width.checked_mul(height)?.checked_mul(map.len())
+}
+
+/// Ensure a pixel slice is long enough for ImageMagick to read the entire region.
+fn check_pixel_buffer(len: usize, columns: usize, rows: usize, map: &str) -> Result<()> {
+    match pixel_buffer_len(columns, rows, map) {
+        Some(required) if len >= required => Ok(()),
+        Some(required) => Err(MagickError(format!(
+            "pixel slice too short: need {required} values, got {len}"
+        ))),
+        None => Err(MagickError("pixel region size overflows".to_string())),
     }
 }
